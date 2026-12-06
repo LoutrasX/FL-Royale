@@ -5,7 +5,7 @@ on:
 
 jobs:
   prepare:
-    runs-on: windows-latest
+    runs-on: windows-2025
 
     steps:
       - name: Checkout FL-Royale
@@ -22,14 +22,24 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android tools
+      - name: Verify Android SDK
+        shell: pwsh
         run: |
-          sdkmanager "platforms;android-34"
-          sdkmanager "build-tools;36.1.0"
-          sdkmanager "ndk;27.3.13750724"
+          Write-Host "Android SDK: $env:ANDROID_HOME"
+
+          $required = @(
+            "platforms/android-34/android.jar",
+            "build-tools/36.1.0/aapt2.exe",
+            "ndk/27.3.13750724/source.properties"
+          )
+
+          foreach ($file in $required) {
+            $path = Join-Path $env:ANDROID_HOME $file
+            if (!(Test-Path $path)) {
+              throw "Missing component: $path"
+            }
+            Write-Host "OK: $path"
+          }
 
       - name: Install Python dependencies
         run: |
@@ -40,5 +50,5 @@ jobs:
         run: |
           python --version
           java -version
-          Write-Host "Environment prepared."
+          Write-Host "Environment prepared successfully."
           
