@@ -1,0 +1,44 @@
+name: FL-Royale Android Setup
+
+on:
+  workflow_dispatch:
+
+jobs:
+  prepare:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout FL-Royale
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android tools
+        run: |
+          sdkmanager "platforms;android-34"
+          sdkmanager "build-tools;36.1.0"
+          sdkmanager "ndk;27.3.13750724"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-build.txt
+
+      - name: Check environment
+        run: |
+          python --version
+          java -version
+          Write-Host "Environment prepared."
+          
